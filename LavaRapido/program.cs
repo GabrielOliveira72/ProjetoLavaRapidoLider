@@ -47,15 +47,17 @@ while (true)
             }
             break;
 
-        case 3: 
+        case 3:
             Console.WriteLine("Insira a Placa");
             string textoplaca = Console.ReadLine();
+            textoplaca = textoplaca.Trim().ToUpper();
 
             Veiculo? v = veiculos.Find(x => x.Placa == textoplaca);
-            if(v == null)
+            if (v == null)
             {
                 Console.WriteLine("Insira o Modelo do Veiculo");
                 string textomodelo = Console.ReadLine();
+                textomodelo = textomodelo.ToUpper();
 
                 v = new Veiculo { Placa = textoplaca, Modelo = textomodelo };
 
@@ -64,10 +66,10 @@ while (true)
                 Console.WriteLine($"Voce registrou o Veiculo {v.Placa} {v.Modelo}");
             }
 
-            for(int i = 0;i < servicos.Count; i++)
+            
+            for (int i = 0; i < servicos.Count; i++)
             {
                 Console.WriteLine($"{i} - {servicos[i].Tipo} {servicos[i].Preco}");
-                
             }
 
             Console.WriteLine("Selecione o serviço desejado");
@@ -78,21 +80,35 @@ while (true)
                 Console.WriteLine("Opcao invalida");
                 continue;
             }
-            if(escolha < 0 || escolha >= servicos.Count)
+            if (escolha < 0 || escolha >= servicos.Count)
             {
                 Console.WriteLine("Opcao invalida");
                 continue;
             }
+
             Servico servicoEscolhido = servicos[escolha];
 
-            registros.Add(new Registro { Veiculo = v, Servico = servicoEscolhido, ValorTotal = servicoEscolhido.Preco, DataHora = DateTime.Now });
+            decimal valorpadrao = servicoEscolhido.Preco;
+            Console.WriteLine($"Preço sugerido: R${valorpadrao}. Digite outro valor ou aperte ENTER para confirmar");
+            string confirmacao = Console.ReadLine();
+
+            if (!string.IsNullOrWhiteSpace(confirmacao))
+            {
+                if (!decimal.TryParse(confirmacao, out decimal valorDigitado))
+                {
+                    Console.WriteLine("Valor inválido");
+                    continue;
+                }
+                valorpadrao = valorDigitado;
+            }
+
+            registros.Add(new Registro { Veiculo = v, Servico = servicoEscolhido, ValorTotal = valorpadrao, DataHora = DateTime.Now });
 
             Console.WriteLine("---------------------------------------------------------------------");
-            Console.WriteLine($"Placa: {v.Placa} |Modelo: {v.Modelo} | Servico: {servicoEscolhido.Tipo} | Preço: R${servicoEscolhido.Preco} ");
+            Console.WriteLine($"Placa: {v.Placa} |Modelo: {v.Modelo} | Servico: {servicoEscolhido.Tipo} | Preço: R${valorpadrao} ");
             Console.WriteLine("---------------------------------------------------------------------");
-            
+
             break;
-
         case 4:
 
             foreach(Registro r in registros)
