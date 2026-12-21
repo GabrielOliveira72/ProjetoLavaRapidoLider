@@ -6,13 +6,15 @@ List<Veiculo> veiculos = new();
 
 while (true)
 {
+    //menu
     Console.WriteLine("------------------------");
     Console.WriteLine("1 - Cadastrar serviço ");
     Console.WriteLine("2 - Listar serviços ");
     Console.WriteLine("3 - Registrar Atendimento ");
     Console.WriteLine("4 - Listar Atendimentos ");
     Console.WriteLine("5 - Faturamento do dia");
-    Console.WriteLine("6 - Sair ");
+    Console.WriteLine("6 - Consulta Historico Placa");
+    Console.WriteLine("7 - Sair ");
     Console.WriteLine("Insira a opção desejada ");
     Console.WriteLine("------------------------");
     string texto = Console.ReadLine();
@@ -134,6 +136,7 @@ while (true)
 
             foreach(Registro r in registros)
             {
+                
                 Console.WriteLine("-------------------------------------------------------------------------------------------------------------");
                 Console.WriteLine($"Placa: {r.Veiculo.Placa} | Modelo: {r.Veiculo.Modelo} |Servico: {r.Servico.Tipo} | Total: R${r.ValorTotal}  | Data e Hora: {r.DataHora} | Forma de Pagamento: {r.Pagamento}");
                 Console.WriteLine("-------------------------------------------------------------------------------------------------------------");
@@ -160,7 +163,31 @@ while (true)
             Console.WriteLine($"o faturamento do dia {apenasData} é de:R${total}");
          
             break;
-        case 6: 
+        case 6:
+            
+            Console.WriteLine("Insira a placa que deseja consultar:");
+            string placaEscrita = Console.ReadLine();
+            placaEscrita = placaEscrita.Trim().ToUpper();
+            int contPlaca = 0;
+            foreach(Registro r in registros)
+            {
+                if(placaEscrita == r.Veiculo.Placa)
+                {
+                    Console.WriteLine($"Placa: {r.Veiculo.Placa} | Modelo: {r.Veiculo.Modelo} |Servico: {r.Servico.Tipo} | Total: R${r.ValorTotal}  | Data e Hora: {r.DataHora} | Forma de Pagamento: {r.Pagamento}");
+                    contPlaca += 1;
+                }
+            }
+            if(contPlaca == 0)
+            {
+                Console.WriteLine("esse veiculo nunca foi registrado anteriormente");
+                break;
+            }
+            Console.WriteLine($"o veiculo {placaEscrita} já veio {contPlaca} vezes");
+
+
+            break;
+    
+        case 7: 
                 //funcao sair
             return; 
     }
