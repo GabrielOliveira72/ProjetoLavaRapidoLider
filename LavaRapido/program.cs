@@ -11,7 +11,8 @@ while (true)
     Console.WriteLine("2 - Listar serviços ");
     Console.WriteLine("3 - Registrar Atendimento ");
     Console.WriteLine("4 - Listar Atendimentos ");
-    Console.WriteLine("5 - Sair ");
+    Console.WriteLine("5 - Faturamento do dia");
+    Console.WriteLine("6 - Sair ");
     Console.WriteLine("Insira a opção desejada ");
     Console.WriteLine("------------------------");
     string texto = Console.ReadLine();
@@ -102,11 +103,31 @@ while (true)
                 valorpadrao = valorDigitado;
             }
 
-            registros.Add(new Registro { Veiculo = v, Servico = servicoEscolhido, ValorTotal = valorpadrao, DataHora = DateTime.Now });
+            Console.WriteLine("Qual a forma de pagamento:");
+            Console.WriteLine("0 - PIX");
+            Console.WriteLine("1 - CREDITO");
+            Console.WriteLine("2 - DEBITO");
+            Console.WriteLine("3 - DINHEIRO");
+            string opcaoSelecionada = Console.ReadLine();
+            if(!int.TryParse(opcaoSelecionada, out int numeroPagamento))
+            {
+                Console.WriteLine("Opcao Invalida");
+                continue;
+            }
+            if(!Enum.IsDefined(typeof(FormaPagamento), numeroPagamento))
+            {
+                Console.WriteLine("Opcao Invalida");
+                continue;
+            }
 
-            Console.WriteLine("---------------------------------------------------------------------");
-            Console.WriteLine($"Placa: {v.Placa} |Modelo: {v.Modelo} | Servico: {servicoEscolhido.Tipo} | Preço: R${valorpadrao} ");
-            Console.WriteLine("---------------------------------------------------------------------");
+            FormaPagamento pagamento = (FormaPagamento)numeroPagamento;
+
+
+            registros.Add(new Registro { Veiculo = v, Servico = servicoEscolhido, ValorTotal = valorpadrao, DataHora = DateTime.Now, Pagamento = pagamento });
+
+            Console.WriteLine("-------------------------------------------------------------------------------------------------------");
+            Console.WriteLine($"Placa: {v.Placa} |Modelo: {v.Modelo} | Servico: {servicoEscolhido.Tipo} | Preço: R${valorpadrao} | Forma de Pagamento: {pagamento} ");
+            Console.WriteLine("-------------------------------------------------------------------------------------------------------");
 
             break;
         case 4:
@@ -114,13 +135,33 @@ while (true)
             foreach(Registro r in registros)
             {
                 Console.WriteLine("-------------------------------------------------------------------------------------------------------------");
-                Console.WriteLine($"Placa: {r.Veiculo.Placa} | Modelo: {r.Veiculo.Modelo} |Servico: {r.Servico.Tipo} | Total: R${r.ValorTotal}  | Data e Hora: {r.DataHora} ");
+                Console.WriteLine($"Placa: {r.Veiculo.Placa} | Modelo: {r.Veiculo.Modelo} |Servico: {r.Servico.Tipo} | Total: R${r.ValorTotal}  | Data e Hora: {r.DataHora} | Forma de Pagamento: {r.Pagamento}");
                 Console.WriteLine("-------------------------------------------------------------------------------------------------------------");
             }
 
-            break; 
-
+            break;
         case 5:
+            DateOnly apenasData = DateOnly.FromDateTime(DateTime.Now);
+            
+
+            decimal total = 0;
+            int contador = 0;
+            foreach(Registro r in registros)
+            {
+                DateOnly dataRegistro = DateOnly.FromDateTime(r.DataHora);
+                if(dataRegistro == apenasData)
+                {
+                    total += r.ValorTotal;
+                    contador += 1;
+                }
+                
+            }
+            Console.WriteLine($"foram atendidos {contador} veiculos na data de {apenasData}");
+            Console.WriteLine($"o faturamento do dia {apenasData} é de:R${total}");
+         
+            break;
+        case 6: 
+                //funcao sair
             return; 
     }
 
